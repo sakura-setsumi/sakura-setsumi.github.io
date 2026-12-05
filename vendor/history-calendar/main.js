@@ -17,11 +17,21 @@
             }
         }
 
+        function formatYear(yearStr) {
+            var y = String(yearStr || '').trim();
+            if (!y) return '';
+            return y.charAt(0) === '-' ? ('公元前 ' + y.slice(1) + ' 年') : (y + ' 年');
+        }
+
         function history_get_data() {
             var myDate = new Date();
-            var myMonth = myDate.getMonth() + 1;
-            var getMonth = myMonth < 10 ? "0" + String(myMonth) : String(myMonth);
+            var monthNum = myDate.getMonth() + 1;
             var dateNum = myDate.getDate();
+            var dateBadge = document.getElementById('history-date-badge');
+            if (dateBadge) {
+                dateBadge.textContent = monthNum + '月' + dateNum + '日';
+            }
+            var getMonth = monthNum < 10 ? "0" + String(monthNum) : String(monthNum);
             var getDate = dateNum < 10 ? "0" + String(dateNum) : String(dateNum);
             var getMonthDate = "S" + getMonth + getDate;
             return ["/vendor/history-calendar/json/" + getMonth + ".json", getMonthDate];
@@ -30,11 +40,18 @@
         var history_data = history_get_data();
         fetch(history_data[0]).then(function (data) { return data.json(); }).then(function (data) {
             var list = data[history_data[1]] || [];
+            var total = list.length;
             var html_item = '';
-            for (var i = 0; i < list.length; i++) {
+            for (var i = 0; i < total; i++) {
                 var item = list[i];
-                html_item += '<div class="swiper-slide history_slide"><span class="history_slide_time">A.D.' +
-                    item.year + '</span>' + '<span class="history_slide_link">' + item.title + '</span></div>';
+                var titleHtml = String(item.title || '').trim();
+                html_item += '<div class="swiper-slide history_slide">' +
+                    '<div class="history_slide_meta">' +
+                    '<span class="history_slide_time">' + formatYear(item.year) + '</span>' +
+                    '<span class="history_slide_index">' + (i + 1) + ' / ' + total + '</span>' +
+                    '</div>' +
+                    '<div class="history_slide_link">' + titleHtml + '</div>' +
+                    '</div>';
             }
             var history_container_wrapper = document.getElementById('history_container_wrapper');
             if (!history_container_wrapper) return;
@@ -44,23 +61,20 @@
             if (typeof Swiper !== 'undefined') {
                 var swiper_history = new Swiper('.history_swiper-container', {
                     passiveListeners: true,
-                    spaceBetween: 30,
-                    effect: 'coverflow',
-                    coverflowEffect: {
-                        rotate: 30,
-                        slideShadows: false,
-                    },
-                    loop: true,
+                    spaceBetween: 0,
+                    effect: 'slide',
+                    speed: 550,
+                    loop: total > 1,
                     direction: 'vertical',
-                    autoplay: {
-                        disableOnInteraction: true,
-                        delay: 5000
-                    },
-                    mousewheel: false,
+                    autoplay: total > 1 ? {
+                        disableOnInteraction: false,
+                        delay: 4500
+                    } : false,
+                    mousewheel: false
                 });
 
                 var history_comtainer = document.getElementById('history-container');
-                if (history_comtainer) {
+                if (history_comtainer && swiper_history.autoplay) {
                     history_comtainer.onmouseenter = function () {
                         swiper_history.autoplay.stop();
                     };
