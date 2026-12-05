@@ -45,17 +45,5 @@ var newYear = () => {
             }
         }
     }
-
-    // 元宝飘落
-    jQuery(document).ready(function($) {
-        $('#newYear').wpSuperSnow({
-            flakes: ['/img/yb1.png', '/img/yb2.png', '/img/yb3.png'],
-            totalFlakes: '100',
-            zIndex: '1',
-            maxSize: '30',
-            maxDuration: '20',
-            useFlakeTrans: false
-        });
-    });
 }
 newYear();

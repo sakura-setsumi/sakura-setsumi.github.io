@@ -6831,7 +6831,7 @@ blockquote.pullquote.right {
   text-align: center;
 }
 #bangumis .card[link *= '/']:hover {
-  cursor: url("https://image.kmar.top/mouse/link.cur"), auto;
+  cursor: url("/img/cursor/pointer.cur"), auto;
 }
 [data-theme="light"] #bangumis .card {
   border-color: #1e90ff;
